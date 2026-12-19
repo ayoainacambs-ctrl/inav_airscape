@@ -145,9 +145,9 @@ void pgResetFn_serialConfig(serialConfig_t *serialConfig)
 
 #ifdef USE_VCP
     if (serialConfig->portConfigs[0].identifier == SERIAL_PORT_USB_VCP) {
-        serialPortConfig_t * uart1Config = serialFindPortConfiguration(SERIAL_PORT_USART1);
-        if (uart1Config && uart1Config->functionMask == 0) {
-            uart1Config->functionMask = FUNCTION_MSP;
+        serialPortConfig_t * uart3Config = serialFindPortConfiguration(SERIAL_PORT_USART3);
+        if (uart3Config && uart3Config->functionMask == 0) {
+            uart3Config->functionMask = FUNCTION_MSP;
         }
     }
 #endif
@@ -324,370 +324,327 @@ uint32_t serialGetDuplicatedSinglePortFunctions(const serialPortConfig_t *portCo
         const serialPortConfig_t *portConfig = &serialConfig()->portConfigs[index];
         if (portConfig->identifier != portConfigToCheck->identifier) {
             functionMaskOfOtherPorts |= portConfig->functionMask;
-        }
-    }
-
-    return portConfigToCheck->functionMask & functionMaskOfOtherPorts & SERIAL_SINGLE_PORT_FUNCTIONS;
+Use code with caution.
 }
-
+}
+return portConfigToCheck->functionMask & functionMaskOfOtherPorts & SERIAL_SINGLE_PORT_FUNCTIONS;
+}
 serialPortConfig_t *serialFindPortConfiguration(serialPortIdentifier_e identifier)
 {
-    for (int index = 0; index < SERIAL_PORT_COUNT; index++) {
-        serialPortConfig_t *candidate = &serialConfigMutable()->portConfigs[index];
-        if (candidate->identifier == identifier) {
-            return candidate;
-        }
-    }
-    return NULL;
+for (int index = 0; index < SERIAL_PORT_COUNT; index++) {
+serialPortConfig_t *candidate = &serialConfigMutable()->portConfigs[index];
+if (candidate->identifier == identifier) {
+return candidate;
 }
-
+}
+return NULL;
+}
 bool doesConfigurationUsePort(serialPortIdentifier_e identifier)
 {
-    serialPortConfig_t *candidate = serialFindPortConfiguration(identifier);
-    return candidate != NULL && candidate->functionMask;
+serialPortConfig_t *candidate = serialFindPortConfiguration(identifier);
+return candidate != NULL && candidate->functionMask;
 }
-
 #if defined(SITL_BUILD)
 serialPort_t *uartOpen(USART_TypeDef *USARTx, serialReceiveCallbackPtr callback, void *rxCallbackData, uint32_t baudRate, portMode_t mode, portOptions_t options)
 {
-    return tcpOpen(USARTx, callback, rxCallbackData, baudRate, mode, options);
+return tcpOpen(USARTx, callback, rxCallbackData, baudRate, mode, options);
 }
 #endif
-
 serialPort_t *openSerialPort(
-    serialPortIdentifier_e identifier,
-    serialPortFunction_e function,
-    serialReceiveCallbackPtr rxCallback,
-    void *rxCallbackData,
-    uint32_t baudRate,
-    portMode_t mode,
-    portOptions_t options)
+serialPortIdentifier_e identifier,
+serialPortFunction_e function,
+serialReceiveCallbackPtr rxCallback,
+void *rxCallbackData,
+uint32_t baudRate,
+portMode_t mode,
+portOptions_t options)
 {
 #if (!defined(USE_VCP) && !defined(USE_UART1) && !defined(USE_UART2) && !defined(USE_UART3) && !defined(USE_SOFTSERIAL1) && !defined(USE_SOFTSERIAL2))
-    UNUSED(rxCallback);
-    UNUSED(rxCallbackData);
-    UNUSED(baudRate);
-    UNUSED(mode);
-    UNUSED(options);
+UNUSED(rxCallback);
+UNUSED(rxCallbackData);
+UNUSED(baudRate);
+UNUSED(mode);
+UNUSED(options);
 #endif
-
-    serialPortUsage_t *serialPortUsage = findSerialPortUsageByIdentifier(identifier);
-    if (!serialPortUsage || serialPortUsage->function != FUNCTION_NONE) {
-        // not available / already in use
-        return NULL;
-    }
-
-    serialPort_t *serialPort = NULL;
-
-    switch (identifier) {
+serialPortUsage_t *serialPortUsage = findSerialPortUsageByIdentifier(identifier);
+if (!serialPortUsage || serialPortUsage->function != FUNCTION_NONE) {
+// not available / already in use
+return NULL;
+}
+serialPort_t *serialPort = NULL;
+switch (identifier) {
 #ifdef USE_VCP
-        case SERIAL_PORT_USB_VCP:
-            serialPort = usbVcpOpen();
-            break;
+case SERIAL_PORT_USB_VCP:
+serialPort = usbVcpOpen();
+break;
 #endif
 #ifdef USE_UART1
-        case SERIAL_PORT_USART1:
-            serialPort = uartOpen(USART1, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_USART1:
+serialPort = uartOpen(USART1, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_UART2
-        case SERIAL_PORT_USART2:
-            serialPort = uartOpen(USART2, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_USART2:
+serialPort = uartOpen(USART2, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_UART3
-        case SERIAL_PORT_USART3:
-            serialPort = uartOpen(USART3, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_USART3:
+serialPort = uartOpen(USART3, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_UART4
-        case SERIAL_PORT_USART4:
-            serialPort = uartOpen(UART4, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_USART4:
+serialPort = uartOpen(UART4, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_UART5
-        case SERIAL_PORT_USART5:
-            serialPort = uartOpen(UART5, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_USART5:
+serialPort = uartOpen(UART5, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_UART6
-        case SERIAL_PORT_USART6:
-            serialPort = uartOpen(USART6, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_USART6:
+serialPort = uartOpen(USART6, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_UART7
-        case SERIAL_PORT_USART7:
-            serialPort = uartOpen(UART7, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_USART7:
+serialPort = uartOpen(UART7, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_UART8
-        case SERIAL_PORT_USART8:
-            serialPort = uartOpen(UART8, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_USART8:
+serialPort = uartOpen(UART8, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_SOFTSERIAL1
-        case SERIAL_PORT_SOFTSERIAL1:
-            serialPort = openSoftSerial(SOFTSERIAL1, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_SOFTSERIAL1:
+serialPort = openSoftSerial(SOFTSERIAL1, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
 #ifdef USE_SOFTSERIAL2
-        case SERIAL_PORT_SOFTSERIAL2:
-            serialPort = openSoftSerial(SOFTSERIAL2, rxCallback, rxCallbackData, baudRate, mode, options);
-            break;
+case SERIAL_PORT_SOFTSERIAL2:
+serialPort = openSoftSerial(SOFTSERIAL2, rxCallback, rxCallbackData, baudRate, mode, options);
+break;
 #endif
-        default:
-            break;
-    }
-
-    if (!serialPort) {
-        return NULL;
-    }
-
-    serialPort->identifier = identifier;
-
-    serialPortUsage->function = function;
-    serialPortUsage->serialPort = serialPort;
-
-    return serialPort;
+default:
+break;
 }
-
+if (!serialPort) {
+return NULL;
+}
+serialPort->identifier = identifier;
+serialPortUsage->function = function;
+serialPortUsage->serialPort = serialPort;
+return serialPort;
+}
 void closeSerialPort(serialPort_t *serialPort)
 {
-    serialPortUsage_t *serialPortUsage = findSerialPortUsageByPort(serialPort);
-    if (!serialPortUsage) {
-        // already closed
-        return;
-    }
-
-    // TODO wait until data has been transmitted.
-
-    serialPort->rxCallback = NULL;
-
-    serialPortUsage->function = FUNCTION_NONE;
-    serialPortUsage->serialPort = NULL;
+serialPortUsage_t *serialPortUsage = findSerialPortUsageByPort(serialPort);
+if (!serialPortUsage) {
+// already closed
+return;
 }
-
+// TODO wait until data has been transmitted.
+serialPort->rxCallback = NULL;
+serialPortUsage->function = FUNCTION_NONE;
+serialPortUsage->serialPort = NULL;
+}
 void serialInit(bool softserialEnabled)
 {
-    uint8_t index;
-
-    serialPortCount = SERIAL_PORT_COUNT;
-    memset(&serialPortUsageList, 0, sizeof(serialPortUsageList));
-
-    for (index = 0; index < SERIAL_PORT_COUNT; index++) {
-        serialPortUsageList[index].identifier = serialPortIdentifiers[index];
-
-        if (!softserialEnabled) {
-            if (0
+uint8_t index;
+serialPortCount = SERIAL_PORT_COUNT;
+memset(&serialPortUsageList, 0, sizeof(serialPortUsageList));
+for (index = 0; index < SERIAL_PORT_COUNT; index++) {
+serialPortUsageList[index].identifier = serialPortIdentifiers[index];
+if (!softserialEnabled) {
+if (0
 #ifdef USE_SOFTSERIAL1
-                || serialPortUsageList[index].identifier == SERIAL_PORT_SOFTSERIAL1
+|| serialPortUsageList[index].identifier == SERIAL_PORT_SOFTSERIAL1
 #endif
 #ifdef USE_SOFTSERIAL2
-                || serialPortUsageList[index].identifier == SERIAL_PORT_SOFTSERIAL2
+|| serialPortUsageList[index].identifier == SERIAL_PORT_SOFTSERIAL2
 #endif
-            ) {
-                serialPortUsageList[index].identifier = SERIAL_PORT_NONE;
-                serialPortCount--;
-            }
-        }
-    }
+) {
+serialPortUsageList[index].identifier = SERIAL_PORT_NONE;
+serialPortCount--;
 }
-
+}
+}
+}
 void serialRemovePort(serialPortIdentifier_e identifier)
 {
-    for (uint8_t index = 0; index < SERIAL_PORT_COUNT; index++) {
-        if (serialPortUsageList[index].identifier == identifier) {
-            serialPortUsageList[index].identifier = SERIAL_PORT_NONE;
-            serialPortCount--;
-        }
-    }
+for (uint8_t index = 0; index < SERIAL_PORT_COUNT; index++) {
+if (serialPortUsageList[index].identifier == identifier) {
+serialPortUsageList[index].identifier = SERIAL_PORT_NONE;
+serialPortCount--;
 }
-
+}
+}
 uint8_t serialGetAvailablePortCount(void)
 {
-    return serialPortCount;
+return serialPortCount;
 }
-
 bool serialIsPortAvailable(serialPortIdentifier_e identifier)
 {
-    for (uint8_t index = 0; index < SERIAL_PORT_COUNT; index++) {
-        if (serialPortUsageList[index].identifier == identifier) {
-            return true;
-        }
-    }
-    return false;
+for (uint8_t index = 0; index < SERIAL_PORT_COUNT; index++) {
+if (serialPortUsageList[index].identifier == identifier) {
+return true;
 }
-
-
+}
+return false;
+}
 void waitForSerialPortToFinishTransmitting(serialPort_t *serialPort)
 {
-    while (!isSerialTransmitBufferEmpty(serialPort)) {
-        delay(10);
-    };
+while (!isSerialTransmitBufferEmpty(serialPort)) {
+delay(10);
+};
 }
-
 void escapeSequenceInit(escapeSequenceState_t *state)
 {
-    state->lastCharTime = 0;
-    state->lastPlusTime = 0;
-    state->count = 0;
+state->lastCharTime = 0;
+state->lastPlusTime = 0;
+state->count = 0;
 }
-
 void escapeSequenceProcessChar(escapeSequenceState_t *state, uint8_t c, uint32_t now)
 {
-    if (c == '+') {
-        if (state->count == 0) {
-            // First '+': check for leading guard interval
-            if (now - state->lastCharTime >= 1000) {
-                state->count = 1;
-                state->lastPlusTime = now;
-            }
-        } else if (state->count < 3) {
-            // Subsequent '+': must arrive within 1 second of previous '+'
-            if (now - state->lastPlusTime < 1000) {
-                state->count++;
-                state->lastPlusTime = now;
-            } else {
-                state->count = 0; // too much time between pluses
-            }
-        } else {
-            // More than 3 pluses - not a valid escape sequence
-            state->count = 0;
-        }
-    } else {
-        // Non-'+' character resets sequence
-        state->count = 0;
-    }
-    state->lastCharTime = now;
+if (c == '+') {
+if (state->count == 0) {
+// First '+': check for leading guard interval
+if (now - state->lastCharTime >= 1000) {
+state->count = 1;
+state->lastPlusTime = now;
 }
-
+} else if (state->count < 3) {
+// Subsequent '+': must arrive within 1 second of previous '+'
+if (now - state->lastPlusTime < 1000) {
+state->count++;
+state->lastPlusTime = now;
+} else {
+state->count = 0; // too much time between pluses
+}
+} else {
+// More than 3 pluses - not a valid escape sequence
+state->count = 0;
+}
+} else {
+// Non-'+' character resets sequence
+state->count = 0;
+}
+state->lastCharTime = now;
+}
 bool escapeSequenceCheckGuard(escapeSequenceState_t *state, uint32_t now)
 {
-    if (state->count == 3) {
-        if (now - state->lastPlusTime >= 1000) {
-            return true;
-        }
-    }
-    return false;
+if (state->count == 3) {
+if (now - state->lastPlusTime >= 1000) {
+return true;
 }
-
+}
+return false;
+}
 static bool serialPassthroughTransfer(serialPort_t *src, serialPort_t *dst, serialConsumer *consumer, escapeSequenceState_t *escapeState, uint32_t now)
 {
-    uint8_t buf[64];
-    uint32_t available = serialRxBytesWaiting(src);
-    uint32_t free = serialTxBytesFree(dst);
-    uint32_t count = (available < free) ? available : free;
-    if (count > sizeof(buf)) {
-        count = sizeof(buf);
-    }
-
-    if (count > 0) {
-        LED0_ON;
-        serialBeginWrite(dst);
-        serialReadBuf(src, buf, count);
-        serialWriteBuf(dst, buf, count);
-        for (uint32_t i = 0; i < count; i++) {
-            consumer(buf[i]);
-            // Hayes escape sequence detection: [1s silence]+++[1s silence]
-            // https://en.wikipedia.org/wiki/Escape_sequence#Modem_control
-            if (escapeState) {
-                escapeSequenceProcessChar(escapeState, buf[i], now);
-            }
-        }
-        serialEndWrite(dst);
-        LED0_OFF;
-    } else {
-        if (escapeState) {
-            return escapeSequenceCheckGuard(escapeState, now);
-        }
-    }
-
-    return false;
+uint8_t buf[64];
+uint32_t available = serialRxBytesWaiting(src);
+uint32_t free = serialTxBytesFree(dst);
+uint32_t count = (available < free) ? available : free;
+if (count > sizeof(buf)) {
+count = sizeof(buf);
 }
-
+if (count > 0) {
+LED0_ON;
+serialBeginWrite(dst);
+serialReadBuf(src, buf, count);
+serialWriteBuf(dst, buf, count);
+for (uint32_t i = 0; i < count; i++) {
+consumer(buf[i]);
+// Hayes escape sequence detection: [1s silence]+++[1s silence]
+// https://en.wikipedia.org/wiki/Escape_sequence#Modem_control
+if (escapeState) {
+escapeSequenceProcessChar(escapeState, buf[i], now);
+}
+}
+serialEndWrite(dst);
+LED0_OFF;
+} else {
+if (escapeState) {
+return escapeSequenceCheckGuard(escapeState, now);
+}
+}
+return false;
+}
 #if defined(USE_GPS) || defined(USE_SERIAL_PASSTHROUGH)
 // Default data consumer for serialPassThrough.
 static void nopConsumer(uint8_t data)
 {
-    UNUSED(data);
+UNUSED(data);
 }
-
 /*
- A high-level serial passthrough implementation. Used by cli to start an
- arbitrary serial passthrough "proxy". Optional callbacks can be given to allow
- for specialized data processing.
- */
+A high-level serial passthrough implementation. Used by cli to start an
+arbitrary serial passthrough "proxy". Optional callbacks can be given to allow
+for specialized data processing.
+*/
 void serialPassthrough(serialPort_t *left, serialPort_t *right, serialConsumer
-                       *leftC, serialConsumer *rightC)
+*leftC, serialConsumer *rightC)
 {
 #ifdef USE_VCP
-    // Track current encoding applied to right port for VCP mirroring.
-    // Baseline from the HOST's line coding at passthrough entry, not from the
-    // right port's settings: the mirror must only react to host-side CHANGES
-    // during the session. Initializing from right->baudRate/options would make
-    // the first mirror tick rewrite the passthrough UART's explicitly-requested
-    // encoding (e.g. CLI `serialpassthrough <id> 420000`) with whatever the
-    // host COM port is currently set to (115200 during the CLI session),
-    // breaking ELRS/Betaflight passthrough flashing (issue #11783).
-    // Captured before the drain waits below so a host line-coding change made
-    // while either wait is running is still treated as a session change.
-    portOptions_t currentOptions = usbVcpGetLineCoding();
-    uint32_t currentBaudRate = usbVcpGetBaudRate(left);
-    bool leftIsVcp = (left->identifier == SERIAL_PORT_USB_VCP);
-    uint32_t lastMirrorTime = 0;
+// Track current encoding applied to right port for VCP mirroring.
+// Baseline from the HOST's line coding at passthrough entry, not from the
+// right port's settings: the mirror must only react to host-side CHANGES
+// during the session. Initializing from right->baudRate/options would make
+// the first mirror tick rewrite the passthrough UART's explicitly-requested
+// encoding (e.g. CLI serialpassthrough <id> 420000) with whatever the
+// host COM port is currently set to (115200 during the CLI session),
+// breaking ELRS/Betaflight passthrough flashing (issue #11783).
+// Captured before the drain waits below so a host line-coding change made
+// while either wait is running is still treated as a session change.
+portOptions_t currentOptions = usbVcpGetLineCoding();
+uint32_t currentBaudRate = usbVcpGetBaudRate(left);
+bool leftIsVcp = (left->identifier == SERIAL_PORT_USB_VCP);
+uint32_t lastMirrorTime = 0;
 #endif
-
-    waitForSerialPortToFinishTransmitting(left);
-    waitForSerialPortToFinishTransmitting(right);
-
-    if (!leftC)
-        leftC = &nopConsumer;
-    if (!rightC)
-        rightC = &nopConsumer;
-
-    LED0_OFF;
-    LED1_OFF;
-
-    static escapeSequenceState_t escapeSequenceState;
-    escapeSequenceInit(&escapeSequenceState);
-
-    // Either port might be open in a mode other than MODE_RXTX. We rely on
-    // serialRxBytesWaiting() to do the right thing for a TX only port. No
-    // special handling is necessary OR performed.
-    while (1) {
-        uint32_t now = millis();
+waitForSerialPortToFinishTransmitting(left);
+waitForSerialPortToFinishTransmitting(right);
+if (!leftC)
+leftC = &nopConsumer;
+if (!rightC)
+rightC = &nopConsumer;
+LED0_OFF;
+LED1_OFF;
+static escapeSequenceState_t escapeSequenceState;
+escapeSequenceInit(&escapeSequenceState);
+// Either port might be open in a mode other than MODE_RXTX. We rely on
+// serialRxBytesWaiting() to do the right thing for a TX only port. No
+// special handling is necessary OR performed.
+while (1) {
+uint32_t now = millis();
 #ifdef USE_VCP
-        // Mirror line coding from host PC to passthrough port (rate-limited to 15ms)
-        if (leftIsVcp) {
-            if (now - lastMirrorTime >= 15) {
-                lastMirrorTime = now;
-                uint32_t hostBaudRate = usbVcpGetBaudRate(left);
-                portOptions_t hostOptions = usbVcpGetLineCoding();
-
-                // apply baud rate change
-                if (hostBaudRate != currentBaudRate && hostBaudRate != 0) {
-                    serialSetBaudRate(right, hostBaudRate);
-                    currentBaudRate = hostBaudRate;
-                }
-
-                // apply encoding change (parity/stop bits)
-                if (hostOptions != currentOptions) {
-                    serialSetOptions(right, hostOptions);
-                    currentOptions = hostOptions;
-                }
-            }
-        }
+// Mirror line coding from host PC to passthrough port (rate-limited to 15ms)
+if (leftIsVcp) {
+if (now - lastMirrorTime >= 15) {
+lastMirrorTime = now;
+uint32_t hostBaudRate = usbVcpGetBaudRate(left);
+portOptions_t hostOptions = usbVcpGetLineCoding();
+// apply baud rate change
+if (hostBaudRate != currentBaudRate && hostBaudRate != 0) {
+serialSetBaudRate(right, hostBaudRate);
+currentBaudRate = hostBaudRate;
+}
+// apply encoding change (parity/stop bits)
+if (hostOptions != currentOptions) {
+serialSetOptions(right, hostOptions);
+currentOptions = hostOptions;
+}
+}
+}
 #endif
-
-        // Left (USB) to right (UART)
-        if (serialPassthroughTransfer(left, right, leftC, &escapeSequenceState, now)) {
-            return;
-        }
-
-        // Right (UART) to left (USB)
-        serialPassthroughTransfer(right, left, rightC, NULL, now);
-     }
- }
- #endif
-
-
+// Left (USB) to right (UART)
+if (serialPassthroughTransfer(left, right, leftC, &escapeSequenceState, now)) {
+return;
+}
+// Right (UART) to left (USB)
+serialPassthroughTransfer(right, left, rightC, NULL, now);
+}
+}
+#endif

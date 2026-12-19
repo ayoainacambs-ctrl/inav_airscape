@@ -91,7 +91,7 @@
 #define UART6_TX_PIN            PC6
 
 #define USE_SOFTSERIAL1
-#define SOFTSERIAL_1_RX_PIN      PA1
+#define SOFTSERIAL_1_RX_PIN      PA0
 #define SOFTSERIAL_1_TX_PIN      PC9  // PPM
 
 //#define USE_SOFTSERIAL2
@@ -153,8 +153,7 @@
 #define DEFAULT_FEATURES        (FEATURE_OSD | FEATURE_CURRENT_METER | FEATURE_VBAT | FEATURE_TELEMETRY )
 #define CURRENT_METER_SCALE   179
 
-#define USE_LED_STRIP
-#define WS2811_PIN                  PA0
+/* LED strip disabled: PA0 is used by SoftSerial1 RX */
 
 //#define USE_SPEKTRUM_BIND
 //#define BIND_PIN                PA3 //  RX2

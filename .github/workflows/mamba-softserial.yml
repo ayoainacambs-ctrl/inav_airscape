@@ -2,6 +2,9 @@ name: Build Mamba F405 Mini INAV 10 SoftSerial
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - mamba-f405-mini-softserial
 
 jobs:
   build:

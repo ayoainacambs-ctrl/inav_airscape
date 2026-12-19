@@ -1,0 +1,33 @@
+name: Build Mamba F405 Mini INAV 10 SoftSerial
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get -y install ninja-build
+
+      - name: Configure INAV 10
+        run: |
+          mkdir -p build
+          cd build
+          cmake -DWARNINGS_AS_ERRORS=ON -DMAIN_COMPILE_OPTIONS=-pipe -G Ninja ..
+
+      - name: Build MAMBAF405 target
+        run: |
+          cd build
+          ninja MAMBAF405
+
+      - name: Upload HEX firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAMBAF405-INAV10-SoftSerial
+          path: build/*.hex
+          if-no-files-found: error
+          retention-days: 30

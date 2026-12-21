@@ -34,7 +34,7 @@ jobs:
         working-directory: betaflight
         run: |
           docker run --rm -v "${PWD}:/workspace" -w /workspace betaflight-dev \
-            bash -lc 'make configs && make FURYF4OSD EXTRA_FLAGS="-DMSP_UART=SERIAL_PORT_USART6"'
+            bash -lc 'git config --global --add safe.directory /workspace && make configs && make FURYF4OSD EXTRA_FLAGS="-DMSP_UART=SERIAL_PORT_USART6"'
 
       - name: Collect and verify rescue firmware
         working-directory: betaflight

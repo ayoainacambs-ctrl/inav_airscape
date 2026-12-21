@@ -26,15 +26,15 @@ jobs:
           path: betaflight
           submodules: recursive
 
-      - name: Build Betaflight development container
+      - name: Install Betaflight ARM toolchain
         working-directory: betaflight
-        run: docker build -t betaflight-dev -f .devcontainer/containerfile .devcontainer/
+        run: make arm_sdk_install
 
       - name: Build FURYF4OSD with MSP on UART6
         working-directory: betaflight
         run: |
-          docker run --rm -v "${PWD}:/workspace" -w /workspace betaflight-dev \
-            bash -lc 'git config --global --add safe.directory /workspace && make configs && make FURYF4OSD EXTRA_FLAGS="-DMSP_UART=SERIAL_PORT_USART6"'
+          make configs
+          make FURYF4OSD EXTRA_FLAGS="-DMSP_UART=SERIAL_PORT_USART6"
 
       - name: Collect and verify rescue firmware
         working-directory: betaflight

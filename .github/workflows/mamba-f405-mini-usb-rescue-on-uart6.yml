@@ -1,0 +1,62 @@
+name: Build Mamba F405 Mini USB rescue on UART6
+
+on:
+  push:
+    branches:
+      - mamba-f405-mini-usb_rescue_on_uart6
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-rescue-firmware:
+    name: Build Betaflight 2026.12.2 rescue firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out this branch
+        uses: actions/checkout@v4
+
+      - name: Check out Betaflight 2026.12.2
+        uses: actions/checkout@v4
+        with:
+          repository: betaflight/betaflight
+          ref: 2026.12.2
+          path: betaflight
+          submodules: recursive
+
+      - name: Build Betaflight development container
+        working-directory: betaflight
+        run: docker build -t betaflight-dev -f .devcontainer/containerfile .devcontainer/
+
+      - name: Build FURYF4OSD with MSP on UART6
+        working-directory: betaflight
+        run: |
+          docker run --rm -v "${PWD}:/workspace" -w /workspace betaflight-dev \
+            bash -lc 'make configs && make FURYF4OSD EXTRA_FLAGS="-DMSP_UART=SERIAL_PORT_USART6"'
+
+      - name: Collect and verify rescue firmware
+        working-directory: betaflight
+        run: |
+          mkdir -p ../rescue-firmware
+          find obj -type f -name '*FURYF4OSD*.hex' -exec cp {} ../rescue-firmware/ \;
+          test -n "$(find ../rescue-firmware -maxdepth 1 -type f -name '*.hex' -print -quit)"
+          cat > ../rescue-firmware/BUILD-INFO.txt <<'EOF'
+          Betaflight release: 2026.12.2 (stable)
+          Flight controller target: FURYF4OSD
+          Rescue MSP UART: UART6
+          Build define: -DMSP_UART=SERIAL_PORT_USART6
+          Hardware reference: Diatone Mamba F405 Mini MK2, STM32F405RGT6
+          The HEX is for STM32 UART bootloader flashing through UART1 or UART3.
+          After flashing, Betaflight Configurator MSP access is on UART6.
+          EOF
+          sha256sum ../rescue-firmware/*.hex > ../rescue-firmware/SHA256SUMS.txt
+
+      - name: Upload rescue firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mamba-f405-mini-usb-rescue-on-uart6-betaflight-2026.12.2
+          path: rescue-firmware/
+          if-no-files-found: error
+          retention-days: 90
